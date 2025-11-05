@@ -35,13 +35,12 @@ export class UpdateProductQuantityCommandProcessor
       id: processedCommand.product.id,
     });
 
-    if (!savedProduct || !savedProduct.transactions?.length) {
+    if (
+      !savedProduct ||
+      !savedProduct.transactions?.length ||
+      !savedProduct.transactions.includes(transaction.id)
+    )
       return;
-    }
-
-    if (!savedProduct.transactions.includes(transaction.id)) {
-      return;
-    }
 
     await this.productRepository.findOneAndUpdate(
       { id: processedCommand.product.id },
