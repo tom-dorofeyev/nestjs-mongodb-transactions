@@ -9,7 +9,7 @@ export type TransactionDocument = Transaction & Document;
 @Schema()
 export class Transaction {
   @Prop({ default: () => uuidv4() })
-  transactionId: string;
+  id: string;
 
   @Prop({ default: () => new Date() })
   timeStamp: Date;

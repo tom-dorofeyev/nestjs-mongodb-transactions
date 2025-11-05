@@ -20,10 +20,10 @@ export class UpdateProductQuantityCommandProcessor
     const processedCommand = this.validateCommand(command);
 
     await this.productRepository.findOneAndUpdate(
-      { productId: processedCommand.product.productId },
+      { id: processedCommand.product.id },
       {
         $inc: { inStockAmount: processedCommand.value },
-        $push: { transactions: transaction.transactionId },
+        $push: { transactions: transaction.id },
       },
     );
   }
@@ -32,22 +32,22 @@ export class UpdateProductQuantityCommandProcessor
     const processedCommand = this.validateCommand(command);
 
     const savedProduct = await this.productRepository.findOne({
-      productId: processedCommand.product.productId,
+      id: processedCommand.product.id,
     });
 
     if (!savedProduct || !savedProduct.transactions?.length) {
       return;
     }
 
-    if (!savedProduct.transactions.includes(transaction.transactionId)) {
+    if (!savedProduct.transactions.includes(transaction.id)) {
       return;
     }
 
     await this.productRepository.findOneAndUpdate(
-      { productId: processedCommand.product.productId },
+      { id: processedCommand.product.id },
       {
         $inc: { inStockAmount: -processedCommand.value },
-        $pull: { transactions: transaction.transactionId },
+        $pull: { transactions: transaction.id },
       },
     );
   }

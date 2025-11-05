@@ -8,7 +8,7 @@ export interface ITransactionRepository {
     status: TransactionStatus;
   }): Promise<Transaction>;
   findByIdAndUpdate(
-    transactionId: string,
+    id: string,
     update: { status: TransactionStatus },
   ): Promise<void>;
 }

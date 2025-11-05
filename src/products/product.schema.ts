@@ -7,7 +7,7 @@ export type ProductDocument = Product & Document;
 @Schema()
 export class Product {
   @Prop({ default: () => uuidv4() })
-  productId: string;
+  id: string;
 
   @Prop({ required: true })
   name: string;

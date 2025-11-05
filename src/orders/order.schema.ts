@@ -9,7 +9,7 @@ export type OrderDocument = Order & Document;
 @Schema()
 export class Order {
   @Prop({ default: () => uuidv4() })
-  orderId: string;
+  id: string;
 
   @Prop({ required: true })
   customerId: string;

@@ -33,7 +33,7 @@ export class TransactionsService {
 
     transaction.status = TransactionStatus.Completed;
 
-    await this.transactionRepository.findByIdAndUpdate(transaction.transactionId, {
+    await this.transactionRepository.findByIdAndUpdate(transaction.id, {
       status: TransactionStatus.Completed,
     });
   }
@@ -46,7 +46,7 @@ export class TransactionsService {
 
     transaction.status = TransactionStatus.RolledBack;
 
-    await this.transactionRepository.findByIdAndUpdate(transaction.transactionId, {
+    await this.transactionRepository.findByIdAndUpdate(transaction.id, {
       status: TransactionStatus.RolledBack,
     });
   }
@@ -55,7 +55,7 @@ export class TransactionsService {
     transaction: Transaction,
     action: TransactionProcessAction,
   ): Promise<void> {
-    if (!transaction.transactionId) {
+    if (!transaction.id) {
       throw new Error('Only initialized transactions can be processed');
     }
 

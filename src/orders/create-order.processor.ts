@@ -25,7 +25,7 @@ export class CreateOrderCommandProcessor implements ICommandProcessor {
       customerId: processedCommand.customerId,
       productsAndQuantity: processedCommand.products,
       status: OrderStatus.Pending,
-      transactions: [transaction.transactionId],
+      transactions: [transaction.id],
     });
   }
 
@@ -37,7 +37,7 @@ export class CreateOrderCommandProcessor implements ICommandProcessor {
     }
 
     const insertedOrder = await this.orderRepository.findOne({
-      transactions: transaction.transactionId,
+      transactions: transaction.id,
       customerId: processedCommand.customerId,
     });
 
