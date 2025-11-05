@@ -96,7 +96,7 @@ MONGODB_URI=mongodb://localhost:27017/transactions
 
 ```bash
 # Development mode
-npm run start:dev
+npm run dev
 
 # Production mode
 npm run build
