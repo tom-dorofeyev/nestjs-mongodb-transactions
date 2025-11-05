@@ -1,10 +1,9 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Injectable } from '@nestjs/common';
 import { ICommand } from '../commands/command.interface';
 import { ICommandProcessor } from '../commands/command-processor.interface';
-import { Transaction, TransactionDocument } from './transaction.schema';
+import { Transaction } from './transaction.schema';
 import { TransactionStatus } from './transaction-status.enum';
+import { ITransactionRepository } from './transaction.repository.interface';
 
 enum TransactionProcessAction {
   Commit = 'Commit',
@@ -14,9 +13,7 @@ enum TransactionProcessAction {
 @Injectable()
 export class TransactionsService {
   constructor(
-    @InjectModel(Transaction.name)
-    private readonly transactionModel: Model<TransactionDocument>,
-    @Inject('COMMAND_PROCESSORS')
+    private readonly transactionRepository: ITransactionRepository,
     private readonly commandProcessors: ICommandProcessor[],
   ) {}
 
@@ -25,14 +22,10 @@ export class TransactionsService {
       throw new Error("Commands can't be null or empty");
     }
 
-    const transaction = new this.transactionModel({
+    return this.transactionRepository.create({
       commands: transactionCommands,
       status: TransactionStatus.Pending,
     });
-
-    await transaction.save();
-
-    return transaction;
   }
 
   async commitTransaction(transaction: Transaction): Promise<void> {
@@ -40,7 +33,7 @@ export class TransactionsService {
 
     transaction.status = TransactionStatus.Completed;
 
-    await this.transactionModel.findByIdAndUpdate(transaction.transactionId, {
+    await this.transactionRepository.findByIdAndUpdate(transaction.transactionId, {
       status: TransactionStatus.Completed,
     });
   }
@@ -53,7 +46,7 @@ export class TransactionsService {
 
     transaction.status = TransactionStatus.RolledBack;
 
-    await this.transactionModel.findByIdAndUpdate(transaction.transactionId, {
+    await this.transactionRepository.findByIdAndUpdate(transaction.transactionId, {
       status: TransactionStatus.RolledBack,
     });
   }

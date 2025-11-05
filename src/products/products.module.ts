@@ -1,20 +1,46 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
-import { Product, ProductSchema } from './product.schema';
+import { MongooseModule, getModelToken } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Product, ProductSchema, ProductDocument } from './product.schema';
 import { UpdateProductQuantityCommandProcessor } from './update-product-quantity.processor';
 import { ProductsService } from './products.service';
 import { ProductsController } from './products.controller';
+import { IProductRepository } from './product.repository.interface';
+import { MongooseProductRepository } from './product.repository';
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Product.name, schema: ProductSchema }]),
   ],
   controllers: [ProductsController],
-  providers: [ProductsService, UpdateProductQuantityCommandProcessor],
+  providers: [
+    {
+      provide: 'IProductRepository',
+      useFactory: (productModel: Model<ProductDocument>) => {
+        return new MongooseProductRepository(productModel);
+      },
+      inject: [getModelToken(Product.name)],
+    },
+    {
+      provide: ProductsService,
+      useFactory: (productRepository: IProductRepository) => {
+        return new ProductsService(productRepository);
+      },
+      inject: ['IProductRepository'],
+    },
+    {
+      provide: UpdateProductQuantityCommandProcessor,
+      useFactory: (productRepository: IProductRepository) => {
+        return new UpdateProductQuantityCommandProcessor(productRepository);
+      },
+      inject: ['IProductRepository'],
+    },
+  ],
   exports: [
     MongooseModule,
     ProductsService,
     UpdateProductQuantityCommandProcessor,
+    'IProductRepository',
   ],
 })
 export class ProductsModule {}

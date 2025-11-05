@@ -1,21 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
 import { ICommand } from '../commands/command.interface';
 import { ICommandProcessor } from '../commands/command-processor.interface';
 import { CommandOperator } from '../commands/command-operator.enum';
 import { Transaction } from '../transactions/transaction.schema';
-import { Product, ProductDocument } from './product.schema';
 import { UpdateProductQuantityCommand } from './update-product-quantity.command';
+import { IProductRepository } from './product.repository.interface';
 
 @Injectable()
 export class UpdateProductQuantityCommandProcessor
   implements ICommandProcessor
 {
-  constructor(
-    @InjectModel(Product.name)
-    private readonly productModel: Model<ProductDocument>,
-  ) {}
+  constructor(private readonly productRepository: IProductRepository) {}
 
   canProcess(command: ICommand): boolean {
     return command instanceof UpdateProductQuantityCommand;
@@ -24,7 +19,7 @@ export class UpdateProductQuantityCommandProcessor
   async process(command: ICommand, transaction: Transaction): Promise<void> {
     const processedCommand = this.validateCommand(command);
 
-    await this.productModel.findOneAndUpdate(
+    await this.productRepository.findOneAndUpdate(
       { productId: processedCommand.product.productId },
       {
         $inc: { inStockAmount: processedCommand.value },
@@ -36,7 +31,7 @@ export class UpdateProductQuantityCommandProcessor
   async rollBack(command: ICommand, transaction: Transaction): Promise<void> {
     const processedCommand = this.validateCommand(command);
 
-    const savedProduct = await this.productModel.findOne({
+    const savedProduct = await this.productRepository.findOne({
       productId: processedCommand.product.productId,
     });
 
@@ -48,7 +43,7 @@ export class UpdateProductQuantityCommandProcessor
       return;
     }
 
-    await this.productModel.findOneAndUpdate(
+    await this.productRepository.findOneAndUpdate(
       { productId: processedCommand.product.productId },
       {
         $inc: { inStockAmount: -processedCommand.value },

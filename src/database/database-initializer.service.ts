@@ -1,21 +1,16 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Product, ProductDocument } from '../products/product.schema';
+import { IProductRepository } from '../products/product.repository.interface';
 
 @Injectable()
 export class DatabaseInitializerService implements OnModuleInit {
-  constructor(
-    @InjectModel(Product.name)
-    private readonly productModel: Model<ProductDocument>,
-  ) {}
+  constructor(private readonly productRepository: IProductRepository) {}
 
   async onModuleInit() {
     await this.initTestDb();
   }
 
   private async initTestDb(): Promise<void> {
-    await this.productModel.deleteMany({});
+    await this.productRepository.deleteMany({});
 
     const products = [
       {
@@ -35,7 +30,7 @@ export class DatabaseInitializerService implements OnModuleInit {
       },
     ];
 
-    await this.productModel.insertMany(products);
+    await this.productRepository.insertMany(products);
 
     console.log('Test database initialized with sample products');
   }

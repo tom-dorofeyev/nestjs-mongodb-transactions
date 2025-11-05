@@ -5,7 +5,7 @@ import { ProductsModule } from './products/products.module';
 import { OrdersModule } from './orders/orders.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { DatabaseInitializerService } from './database/database-initializer.service';
-import { Product, ProductSchema } from './products/product.schema';
+import { IProductRepository } from './products/product.repository.interface';
 
 @Module({
   imports: [
@@ -15,13 +15,18 @@ import { Product, ProductSchema } from './products/product.schema';
     MongooseModule.forRoot(
       process.env.MONGODB_URI || 'mongodb://localhost:27017/transactions',
     ),
-    MongooseModule.forFeature([
-      { name: Product.name, schema: ProductSchema },
-    ]),
     ProductsModule,
     OrdersModule,
     TransactionsModule,
   ],
-  providers: [DatabaseInitializerService],
+  providers: [
+    {
+      provide: DatabaseInitializerService,
+      useFactory: (productRepository: IProductRepository) => {
+        return new DatabaseInitializerService(productRepository);
+      },
+      inject: ['IProductRepository'],
+    },
+  ],
 })
 export class AppModule {}
