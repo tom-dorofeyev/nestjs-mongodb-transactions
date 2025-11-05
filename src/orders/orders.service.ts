@@ -1,14 +1,59 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { ICommand } from '../commands/command.interface';
 import { CommandOperator } from '../commands/command-operator.enum';
 import { OrderedProduct } from '../products/ordered-product.dto';
 import { UpdateProductQuantityCommand } from '../products/update-product-quantity.command';
 import { TransactionsService } from '../transactions/transactions.service';
 import { CreateOrderCommand } from './create-order.command';
+import { CreateOrderDto } from './create-order.dto';
+import { IProductRepository } from '../products/product.repository.interface';
+import { Inject } from '@nestjs/common';
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly transactionsService: TransactionsService) {}
+  constructor(
+    private readonly transactionsService: TransactionsService,
+    @Inject('IProductRepository')
+    private readonly productRepository: IProductRepository,
+  ) {}
+
+  async placeOrder(createOrderDto: CreateOrderDto): Promise<void> {
+    const orderedProducts: OrderedProduct[] = [];
+
+    // Fetch all products and validate they exist
+    for (const productDto of createOrderDto.products) {
+      if (productDto.quantity <= 0) {
+        throw new BadRequestException(
+          `Quantity for product ${productDto.productId} must be greater than 0`,
+        );
+      }
+
+      const product = await this.productRepository.findOne({
+        id: productDto.productId,
+      });
+
+      if (!product) {
+        throw new NotFoundException(
+          `Product with id ${productDto.productId} not found`,
+        );
+      }
+
+      if (product.inStockAmount < productDto.quantity) {
+        throw new BadRequestException(
+          `Insufficient stock for product ${product.name}. Available: ${product.inStockAmount}, Requested: ${productDto.quantity}`,
+        );
+      }
+
+      orderedProducts.push(new OrderedProduct(product, productDto.quantity));
+    }
+
+    // Create the order with transaction
+    await this.createOrder(createOrderDto.customerId, orderedProducts);
+  }
 
   async createOrder(
     customerId: string,
@@ -30,9 +75,10 @@ export class OrdersService {
       createOrderTransactionCommands.push(updateCommand);
     }
 
-    const createOrderTransaction = await this.transactionsService.initTransaction(
-      createOrderTransactionCommands,
-    );
+    const createOrderTransaction =
+      await this.transactionsService.initTransaction(
+        createOrderTransactionCommands,
+      );
 
     try {
       await this.transactionsService.commitTransaction(createOrderTransaction);
