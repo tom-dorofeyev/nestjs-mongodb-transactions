@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import { ProductsModule } from './products/products.module';
@@ -6,6 +6,7 @@ import { OrdersModule } from './orders/orders.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { DatabaseInitializerService } from './database/database-initializer.service';
 import { IProductRepository } from './products/product.repository.interface';
+import { LoggingMiddleware } from './common/middleware';
 
 @Module({
   imports: [
@@ -29,4 +30,8 @@ import { IProductRepository } from './products/product.repository.interface';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggingMiddleware).forRoutes('*');
+  }
+}
