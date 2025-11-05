@@ -2,6 +2,7 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './create-order.dto';
+import { InternalServerErrorException } from '../common/exceptions';
 
 @ApiTags('orders')
 @Controller('orders')
@@ -17,6 +18,10 @@ export class OrdersController {
   @ApiResponse({ status: 400, description: 'Bad Request.' })
   @ApiResponse({ status: 404, description: 'Product not found.' })
   async placeOrder(@Body() createOrderDto: CreateOrderDto): Promise<void> {
-    await this.ordersService.placeOrder(createOrderDto);
+    try {
+      await this.ordersService.placeOrder(createOrderDto);
+    } catch (error) {
+      throw new InternalServerErrorException();
+    }
   }
 }

@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './create-product.dto';
 import { Product } from './product.schema';
+import { InternalServerErrorException } from '../common/exceptions';
 
 @ApiTags('products')
 @Controller('products')
@@ -14,13 +15,21 @@ export class ProductsController {
   @ApiResponse({ status: 201, description: 'The product has been successfully created.' })
   @ApiResponse({ status: 400, description: 'Bad Request.' })
   async create(@Body() createProductDto: CreateProductDto): Promise<Product> {
-    return this.productsService.create(createProductDto);
+    try {
+      return this.productsService.create(createProductDto);
+    } catch (error) {
+      throw new InternalServerErrorException();
+    }
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all products' })
   @ApiResponse({ status: 200, description: 'Return all products.' })
   async findAll(): Promise<Product[]> {
-    return this.productsService.findAll();
+    try {
+      return this.productsService.findAll();
+    } catch (error) {
+      throw new InternalServerErrorException();
+    }
   }
 }
