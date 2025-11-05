@@ -1,8 +1,5 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { NotFoundException, BadRequestException } from '../common/exceptions';
 import { ICommand } from '../commands/command.interface';
 import { CommandOperator } from '../commands/command-operator.enum';
 import { OrderedProduct } from '../products/ordered-product.dto';
