@@ -1,7 +1,8 @@
-import { NotFoundException as NestNotFoundException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
+import { HttpException } from './http.exception';
 
-export class NotFoundException extends NestNotFoundException {
+export class NotFoundException extends HttpException {
   constructor(message?: string) {
-    super(message || 'Resource not found');
+    super(message || 'Resource not found', HttpStatus.NOT_FOUND);
   }
 }

@@ -1,7 +1,8 @@
-import { BadRequestException as NestBadRequestException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
+import { HttpException } from './http.exception';
 
-export class BadRequestException extends NestBadRequestException {
+export class BadRequestException extends HttpException {
   constructor(message?: string) {
-    super(message || 'Bad request');
+    super(message || 'Bad request', HttpStatus.BAD_REQUEST);
   }
 }
