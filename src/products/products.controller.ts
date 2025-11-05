@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './create-product.dto';
 import { Product } from './product.schema';
-import { InternalServerErrorException } from '../common/exceptions';
+import { HttpException, InternalServerErrorException } from '../common/exceptions';
 
 @ApiTags('products')
 @Controller('products')
@@ -18,6 +18,9 @@ export class ProductsController {
     try {
       return this.productsService.create(createProductDto);
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
       throw new InternalServerErrorException();
     }
   }
@@ -29,6 +32,9 @@ export class ProductsController {
     try {
       return this.productsService.findAll();
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
       throw new InternalServerErrorException();
     }
   }

@@ -2,7 +2,7 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './create-order.dto';
-import { InternalServerErrorException } from '../common/exceptions';
+import { HttpException, InternalServerErrorException } from '../common/exceptions';
 
 @ApiTags('orders')
 @Controller('orders')
@@ -21,6 +21,9 @@ export class OrdersController {
     try {
       await this.ordersService.placeOrder(createOrderDto);
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
       throw new InternalServerErrorException();
     }
   }
