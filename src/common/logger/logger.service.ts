@@ -9,19 +9,37 @@ export class Logger {
   }
 
   log(message: string, context?: string) {
-    this.logger.log(message, context);
+    if (context) {
+      this.logger.log(message, context);
+    } else {
+      this.logger.log(message);
+    }
   }
 
   error(message: string, trace?: string, context?: string) {
-    this.logger.error(message, trace, context);
+    if (trace && context) {
+      this.logger.error(message, trace, context);
+    } else if (trace) {
+      this.logger.error(message, trace);
+    } else {
+      this.logger.error(message);
+    }
   }
 
   warn(message: string, context?: string) {
-    this.logger.warn(message, context);
+    if (context) {
+      this.logger.warn(message, context);
+    } else {
+      this.logger.warn(message);
+    }
   }
 
   debug(message: string, context?: string) {
-    this.logger.debug(message, context);
+    if (context) {
+      this.logger.debug(message, context);
+    } else {
+      this.logger.debug(message);
+    }
   }
 
   setContext(context: string) {
