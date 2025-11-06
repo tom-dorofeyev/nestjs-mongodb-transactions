@@ -21,7 +21,6 @@ export class OrdersService {
   async placeOrder(createOrderDto: CreateOrderDto): Promise<void> {
     const orderedProducts: OrderedProduct[] = [];
 
-    // Fetch all products and validate they exist
     for (const productDto of createOrderDto.products) {
       if (productDto.quantity <= 0) {
         throw new BadRequestException(
@@ -48,7 +47,6 @@ export class OrdersService {
       orderedProducts.push(new OrderedProduct(product, productDto.quantity));
     }
 
-    // Create the order with transaction
     await this.createOrder(createOrderDto.customerId, orderedProducts);
   }
 
