@@ -12,18 +12,4 @@ export class MongooseTransactionRepository
   constructor(transactionModel: Model<TransactionDocument>) {
     super(transactionModel);
   }
-
-  async create(transactionData: {
-    commands: ICommand[];
-    status: TransactionStatus;
-  }): Promise<Transaction> {
-    return super.create(transactionData);
-  }
-
-  async findByIdAndUpdate(
-    id: string,
-    update: { status: TransactionStatus },
-  ): Promise<void> {
-    await super.findByIdAndUpdate(id, update);
-  }
 }
