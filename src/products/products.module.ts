@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { MongooseModule, getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Product, ProductSchema, ProductDocument } from './product.schema';
-import { UpdateProductQuantityCommandProcessor } from './update-product-quantity.processor';
 import { ProductsService } from './products.service';
 import { PRODUCTS_SERVICE } from './products.service.interface';
 import { ProductsController } from './products.controller';
@@ -29,19 +28,7 @@ import { MongooseProductRepository } from './product.repository';
       },
       inject: [PRODUCT_REPOSITORY],
     },
-    {
-      provide: UpdateProductQuantityCommandProcessor,
-      useFactory: (productRepository) => {
-        return new UpdateProductQuantityCommandProcessor(productRepository);
-      },
-      inject: [PRODUCT_REPOSITORY],
-    },
   ],
-  exports: [
-    MongooseModule,
-    PRODUCTS_SERVICE,
-    UpdateProductQuantityCommandProcessor,
-    PRODUCT_REPOSITORY,
-  ],
+  exports: [MongooseModule, PRODUCTS_SERVICE, PRODUCT_REPOSITORY],
 })
 export class ProductsModule {}
