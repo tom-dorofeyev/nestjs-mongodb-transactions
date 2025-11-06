@@ -58,6 +58,6 @@ import { MongooseOrderRepository } from './order.repository';
       inject: [TRANSACTIONS_SERVICE, PRODUCT_REPOSITORY],
     },
   ],
-  exports: [ORDERS_SERVICE, MongooseModule],
+  exports: [ORDERS_SERVICE, MongooseModule, ORDER_REPOSITORY],
 })
 export class OrdersModule {}

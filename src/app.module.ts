@@ -7,6 +7,8 @@ import { TransactionsModule } from './transactions/transactions.module';
 import { DatabaseInitializerService } from './database/database-initializer.service';
 import { PRODUCT_REPOSITORY } from './products/product.repository.interface';
 import { LoggingMiddleware } from './common/middleware';
+import { ORDER_REPOSITORY } from './orders/order.repository.interface';
+import { TRANSACTION_REPOSITORY } from './transactions/transaction.repository.interface';
 
 @Module({
   imports: [
@@ -23,10 +25,18 @@ import { LoggingMiddleware } from './common/middleware';
   providers: [
     {
       provide: DatabaseInitializerService,
-      useFactory: (productRepository) => {
-        return new DatabaseInitializerService(productRepository);
+      useFactory: (
+        productRepository,
+        orderRepository,
+        transactionRepository,
+      ) => {
+        return new DatabaseInitializerService(
+          productRepository,
+          orderRepository,
+          transactionRepository,
+        );
       },
-      inject: [PRODUCT_REPOSITORY],
+      inject: [PRODUCT_REPOSITORY, ORDER_REPOSITORY, TRANSACTION_REPOSITORY],
     },
   ],
 })

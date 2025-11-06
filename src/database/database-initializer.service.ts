@@ -1,15 +1,23 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { IProductRepository } from '../products/product.repository.interface';
+import { IOrderRepository } from 'src/orders/order.repository.interface';
+import { ITransactionRepository } from 'src/transactions/transaction.repository.interface';
 
 @Injectable()
 export class DatabaseInitializerService implements OnModuleInit {
-  constructor(private readonly productRepository: IProductRepository) {}
+  constructor(
+    private readonly productRepository: IProductRepository,
+    private readonly orderRepository: IOrderRepository,
+    private readonly transactionRepository: ITransactionRepository,
+  ) {}
 
   async onModuleInit() {
     await this.initTestDb();
   }
 
   private async initTestDb(): Promise<void> {
+    await this.transactionRepository.deleteMany({});
+    await this.orderRepository.deleteMany({});
     await this.productRepository.deleteMany({});
 
     const products = [

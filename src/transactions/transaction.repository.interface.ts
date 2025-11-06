@@ -11,6 +11,7 @@ export interface ITransactionRepository {
     id: string,
     update: { status: TransactionStatus },
   ): Promise<void>;
+  deleteMany(query: Partial<{}>): Promise<void>;
 }
 
 export const TRANSACTION_REPOSITORY = Symbol('ITransactionRepository');
