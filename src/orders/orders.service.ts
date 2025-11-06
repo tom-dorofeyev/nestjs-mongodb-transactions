@@ -19,35 +19,52 @@ export class OrdersService {
   ) {}
 
   async placeOrder(createOrderDto: CreateOrderDto): Promise<void> {
+    const orderedProducts = await this.prepareOrderedProducts(
+      createOrderDto.products,
+    );
+    await this.createOrder(createOrderDto.customerId, orderedProducts);
+  }
+
+  private async prepareOrderedProducts(
+    products: { productId: string; quantity: number }[],
+  ): Promise<OrderedProduct[]> {
     const orderedProducts: OrderedProduct[] = [];
 
-    for (const productDto of createOrderDto.products) {
-      if (productDto.quantity <= 0) {
-        throw new BadRequestException(
-          `Quantity for product ${productDto.productId} must be greater than 0`,
-        );
-      }
-
-      const product = await this.productRepository.findOne({
-        id: productDto.productId,
-      });
-
-      if (!product) {
-        throw new NotFoundException(
-          `Product with id ${productDto.productId} not found`,
-        );
-      }
-
-      if (product.inStockAmount < productDto.quantity) {
-        throw new BadRequestException(
-          `Insufficient stock for product ${product.name}. Available: ${product.inStockAmount}, Requested: ${productDto.quantity}`,
-        );
-      }
-
-      orderedProducts.push(new OrderedProduct(product, productDto.quantity));
+    for (const productDto of products) {
+      const orderedProduct = await this.processProductForOrder(productDto);
+      orderedProducts.push(orderedProduct);
     }
 
-    await this.createOrder(createOrderDto.customerId, orderedProducts);
+    return orderedProducts;
+  }
+
+  private async processProductForOrder(productDto: {
+    productId: string;
+    quantity: number;
+  }): Promise<OrderedProduct> {
+    if (productDto.quantity <= 0) {
+      throw new BadRequestException(
+        `Quantity for product ${productDto.productId} must be greater than 0`,
+      );
+    }
+
+    const product = await this.productRepository.findOne({
+      id: productDto.productId,
+    });
+
+    if (!product) {
+      throw new NotFoundException(
+        `Product with id ${productDto.productId} not found`,
+      );
+    }
+
+    if (product.inStockAmount < productDto.quantity) {
+      throw new BadRequestException(
+        `Insufficient stock for product ${product.name}. Available: ${product.inStockAmount}, Requested: ${productDto.quantity}`,
+      );
+    }
+
+    return new OrderedProduct(product, productDto.quantity);
   }
 
   async createOrder(
