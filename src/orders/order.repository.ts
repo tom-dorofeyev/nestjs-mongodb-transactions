@@ -10,8 +10,4 @@ export class MongooseOrderRepository
   constructor(orderModel: Model<OrderDocument>) {
     super(orderModel);
   }
-
-  async deleteOne(order: Order): Promise<void> {
-    await this.model.deleteOne({ id: order.id });
-  }
 }

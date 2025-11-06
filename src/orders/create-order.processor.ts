@@ -42,7 +42,7 @@ export class CreateOrderCommandProcessor implements ICommandProcessor {
     });
 
     if (insertedOrder) {
-      await this.orderRepository.deleteOne(insertedOrder);
+      await this.orderRepository.deleteOne({ id: insertedOrder.id });
     }
   }
 }
