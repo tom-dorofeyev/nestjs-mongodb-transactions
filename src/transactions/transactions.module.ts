@@ -21,7 +21,7 @@ import { MongooseTransactionRepository } from './transaction.repository';
   ],
   providers: [
     {
-      provide: 'ITransactionRepository',
+      provide: ITransactionRepository,
       useFactory: (transactionModel: Model<TransactionDocument>) => {
         return new MongooseTransactionRepository(transactionModel);
       },
@@ -41,7 +41,7 @@ import { MongooseTransactionRepository } from './transaction.repository';
         return new TransactionsService(transactionRepository, commandProcessors);
       },
       inject: [
-        'ITransactionRepository',
+        ITransactionRepository,
         CreateOrderCommandProcessor,
         UpdateProductQuantityCommandProcessor,
       ],

@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import { ICommand } from '../commands/command.interface';
 import { ICommandProcessor } from '../commands/command-processor.interface';
 import { CommandOperator } from '../commands/command-operator.enum';
@@ -6,7 +5,6 @@ import { Transaction } from '../transactions/transaction.schema';
 import { UpdateProductQuantityCommand } from './update-product-quantity.command';
 import { IProductRepository } from './product.repository.interface';
 
-@Injectable()
 export class UpdateProductQuantityCommandProcessor
   implements ICommandProcessor
 {

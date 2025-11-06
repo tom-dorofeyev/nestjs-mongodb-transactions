@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import { ICommand } from '../commands/command.interface';
 import { ICommandProcessor } from '../commands/command-processor.interface';
 import { Transaction } from './transaction.schema';
@@ -10,7 +9,6 @@ enum TransactionProcessAction {
   RollBack = 'RollBack',
 }
 
-@Injectable()
 export class TransactionsService {
   constructor(
     private readonly transactionRepository: ITransactionRepository,

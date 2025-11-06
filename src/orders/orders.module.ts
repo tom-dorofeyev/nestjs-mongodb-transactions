@@ -2,7 +2,9 @@ import { Module } from '@nestjs/common';
 import { MongooseModule, getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { TransactionsModule } from '../transactions/transactions.module';
+import { TransactionsService } from '../transactions/transactions.service';
 import { ProductsModule } from '../products/products.module';
+import { IProductRepository } from '../products/product.repository.interface';
 import { Order, OrderSchema, OrderDocument } from './order.schema';
 import { CreateOrderCommandProcessor } from './create-order.processor';
 import { OrdersService } from './orders.service';
@@ -19,7 +21,7 @@ import { MongooseOrderRepository } from './order.repository';
   controllers: [OrdersController],
   providers: [
     {
-      provide: 'IOrderRepository',
+      provide: IOrderRepository,
       useFactory: (orderModel: Model<OrderDocument>) => {
         return new MongooseOrderRepository(orderModel);
       },
@@ -30,9 +32,18 @@ import { MongooseOrderRepository } from './order.repository';
       useFactory: (orderRepository: IOrderRepository) => {
         return new CreateOrderCommandProcessor(orderRepository);
       },
-      inject: ['IOrderRepository'],
+      inject: [IOrderRepository],
     },
-    OrdersService,
+    {
+      provide: OrdersService,
+      useFactory: (
+        transactionsService: TransactionsService,
+        productRepository: IProductRepository,
+      ) => {
+        return new OrdersService(transactionsService, productRepository);
+      },
+      inject: [TransactionsService, IProductRepository],
+    },
   ],
   exports: [OrdersService, CreateOrderCommandProcessor, MongooseModule],
 })

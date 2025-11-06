@@ -1,6 +1,5 @@
-import { Injectable, Logger as NestLogger } from '@nestjs/common';
+import { Logger as NestLogger } from '@nestjs/common';
 
-@Injectable()
 export class Logger {
   private logger: NestLogger;
 

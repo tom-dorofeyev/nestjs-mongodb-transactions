@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import { NotFoundException, BadRequestException } from '../common/exceptions';
 import { ICommand } from '../commands/command.interface';
 import { CommandOperator } from '../commands/command-operator.enum';
@@ -8,13 +7,10 @@ import { TransactionsService } from '../transactions/transactions.service';
 import { CreateOrderCommand } from './create-order.command';
 import { CreateOrderDto } from './create-order.dto';
 import { IProductRepository } from '../products/product.repository.interface';
-import { Inject } from '@nestjs/common';
 
-@Injectable()
 export class OrdersService {
   constructor(
     private readonly transactionsService: TransactionsService,
-    @Inject('IProductRepository')
     private readonly productRepository: IProductRepository,
   ) {}
 

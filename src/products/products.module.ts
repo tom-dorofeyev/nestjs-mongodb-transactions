@@ -15,7 +15,7 @@ import { MongooseProductRepository } from './product.repository';
   controllers: [ProductsController],
   providers: [
     {
-      provide: 'IProductRepository',
+      provide: IProductRepository,
       useFactory: (productModel: Model<ProductDocument>) => {
         return new MongooseProductRepository(productModel);
       },
@@ -26,21 +26,21 @@ import { MongooseProductRepository } from './product.repository';
       useFactory: (productRepository: IProductRepository) => {
         return new ProductsService(productRepository);
       },
-      inject: ['IProductRepository'],
+      inject: [IProductRepository],
     },
     {
       provide: UpdateProductQuantityCommandProcessor,
       useFactory: (productRepository: IProductRepository) => {
         return new UpdateProductQuantityCommandProcessor(productRepository);
       },
-      inject: ['IProductRepository'],
+      inject: [IProductRepository],
     },
   ],
   exports: [
     MongooseModule,
     ProductsService,
     UpdateProductQuantityCommandProcessor,
-    'IProductRepository',
+    IProductRepository,
   ],
 })
 export class ProductsModule {}

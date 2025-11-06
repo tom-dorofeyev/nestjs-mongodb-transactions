@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import { ICommand } from '../commands/command.interface';
 import { ICommandProcessor } from '../commands/command-processor.interface';
 import { Transaction } from '../transactions/transaction.schema';
@@ -6,7 +5,6 @@ import { CreateOrderCommand } from './create-order.command';
 import { OrderStatus } from './order-status.enum';
 import { IOrderRepository } from './order.repository.interface';
 
-@Injectable()
 export class CreateOrderCommandProcessor implements ICommandProcessor {
   constructor(private readonly orderRepository: IOrderRepository) {}
 

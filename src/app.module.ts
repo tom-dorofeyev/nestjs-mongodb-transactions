@@ -26,7 +26,7 @@ import { LoggingMiddleware } from './common/middleware';
       useFactory: (productRepository: IProductRepository) => {
         return new DatabaseInitializerService(productRepository);
       },
-      inject: ['IProductRepository'],
+      inject: [IProductRepository],
     },
   ],
 })
