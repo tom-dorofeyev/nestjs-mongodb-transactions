@@ -10,13 +10,14 @@ import {
 } from '../transactions/transactions.service.interface';
 import { CreateOrderCommand } from './create-order.command';
 import { CreateOrderDto, OrderProductDto } from './create-order.dto';
-import { IProductRepository } from '../products/product.repository.interface';
+import { IProductRepository, PRODUCT_REPOSITORY } from '../products/product.repository.interface';
 import { IOrdersService } from './orders.service.interface';
 
 export class OrdersService implements IOrdersService {
   constructor(
     @Inject(TRANSACTIONS_SERVICE)
     private readonly transactionsService: ITransactionsService,
+    @Inject(PRODUCT_REPOSITORY)
     private readonly productRepository: IProductRepository,
   ) {}
 

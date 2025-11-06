@@ -1,14 +1,17 @@
+import { Inject } from '@nestjs/common';
 import { ICommand } from '../commands/command.interface';
 import { ICommandProcessor } from '../commands/command-processor.interface';
 import { CommandOperator } from '../commands/command-operator.enum';
 import { Transaction } from '../transactions/transaction.schema';
 import { UpdateProductQuantityCommand } from './update-product-quantity.command';
-import { IProductRepository } from './product.repository.interface';
+import { IProductRepository, PRODUCT_REPOSITORY } from './product.repository.interface';
 
 export class UpdateProductQuantityCommandProcessor
   implements ICommandProcessor
 {
-  constructor(private readonly productRepository: IProductRepository) {}
+  constructor(
+    @Inject(PRODUCT_REPOSITORY) private readonly productRepository: IProductRepository,
+  ) {}
 
   canProcess(command: ICommand): boolean {
     return command instanceof UpdateProductQuantityCommand;

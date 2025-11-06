@@ -9,7 +9,7 @@ import { UpdateProductQuantityCommandProcessor } from '../products/update-produc
 import { ICommandProcessor } from '../commands/command-processor.interface';
 import { OrdersModule } from '../orders/orders.module';
 import { ProductsModule } from '../products/products.module';
-import { ITransactionRepository } from './transaction.repository.interface';
+import { TRANSACTION_REPOSITORY } from './transaction.repository.interface';
 import { MongooseTransactionRepository } from './transaction.repository';
 
 @Module({
@@ -22,7 +22,7 @@ import { MongooseTransactionRepository } from './transaction.repository';
   ],
   providers: [
     {
-      provide: ITransactionRepository,
+      provide: TRANSACTION_REPOSITORY,
       useFactory: (transactionModel: Model<TransactionDocument>) => {
         return new MongooseTransactionRepository(transactionModel);
       },
@@ -31,7 +31,7 @@ import { MongooseTransactionRepository } from './transaction.repository';
     {
       provide: TRANSACTIONS_SERVICE,
       useFactory: (
-        transactionRepository: ITransactionRepository,
+        transactionRepository,
         createOrderProcessor: CreateOrderCommandProcessor,
         updateProductProcessor: UpdateProductQuantityCommandProcessor,
       ) => {
@@ -42,7 +42,7 @@ import { MongooseTransactionRepository } from './transaction.repository';
         return new TransactionsService(transactionRepository, commandProcessors);
       },
       inject: [
-        ITransactionRepository,
+        TRANSACTION_REPOSITORY,
         CreateOrderCommandProcessor,
         UpdateProductQuantityCommandProcessor,
       ],

@@ -1,12 +1,15 @@
+import { Inject } from '@nestjs/common';
 import { ICommand } from '../commands/command.interface';
 import { ICommandProcessor } from '../commands/command-processor.interface';
 import { Transaction } from '../transactions/transaction.schema';
 import { CreateOrderCommand } from './create-order.command';
 import { OrderStatus } from './order-status.enum';
-import { IOrderRepository } from './order.repository.interface';
+import { IOrderRepository, ORDER_REPOSITORY } from './order.repository.interface';
 
 export class CreateOrderCommandProcessor implements ICommandProcessor {
-  constructor(private readonly orderRepository: IOrderRepository) {}
+  constructor(
+    @Inject(ORDER_REPOSITORY) private readonly orderRepository: IOrderRepository,
+  ) {}
 
   canProcess(command: ICommand): boolean {
     return command instanceof CreateOrderCommand;

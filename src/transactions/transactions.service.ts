@@ -1,8 +1,9 @@
+import { Inject } from '@nestjs/common';
 import { ICommand } from '../commands/command.interface';
 import { ICommandProcessor } from '../commands/command-processor.interface';
 import { Transaction } from './transaction.schema';
 import { TransactionStatus } from './transaction-status.enum';
-import { ITransactionRepository } from './transaction.repository.interface';
+import { ITransactionRepository, TRANSACTION_REPOSITORY } from './transaction.repository.interface';
 import { ITransactionsService } from './transactions.service.interface';
 
 enum TransactionProcessAction {
@@ -12,6 +13,7 @@ enum TransactionProcessAction {
 
 export class TransactionsService implements ITransactionsService {
   constructor(
+    @Inject(TRANSACTION_REPOSITORY)
     private readonly transactionRepository: ITransactionRepository,
     private readonly commandProcessors: ICommandProcessor[],
   ) {}

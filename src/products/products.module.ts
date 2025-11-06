@@ -6,7 +6,7 @@ import { UpdateProductQuantityCommandProcessor } from './update-product-quantity
 import { ProductsService } from './products.service';
 import { PRODUCTS_SERVICE } from './products.service.interface';
 import { ProductsController } from './products.controller';
-import { IProductRepository } from './product.repository.interface';
+import { PRODUCT_REPOSITORY } from './product.repository.interface';
 import { MongooseProductRepository } from './product.repository';
 
 @Module({
@@ -16,7 +16,7 @@ import { MongooseProductRepository } from './product.repository';
   controllers: [ProductsController],
   providers: [
     {
-      provide: IProductRepository,
+      provide: PRODUCT_REPOSITORY,
       useFactory: (productModel: Model<ProductDocument>) => {
         return new MongooseProductRepository(productModel);
       },
@@ -24,24 +24,24 @@ import { MongooseProductRepository } from './product.repository';
     },
     {
       provide: PRODUCTS_SERVICE,
-      useFactory: (productRepository: IProductRepository) => {
+      useFactory: (productRepository) => {
         return new ProductsService(productRepository);
       },
-      inject: [IProductRepository],
+      inject: [PRODUCT_REPOSITORY],
     },
     {
       provide: UpdateProductQuantityCommandProcessor,
-      useFactory: (productRepository: IProductRepository) => {
+      useFactory: (productRepository) => {
         return new UpdateProductQuantityCommandProcessor(productRepository);
       },
-      inject: [IProductRepository],
+      inject: [PRODUCT_REPOSITORY],
     },
   ],
   exports: [
     MongooseModule,
     PRODUCTS_SERVICE,
     UpdateProductQuantityCommandProcessor,
-    IProductRepository,
+    PRODUCT_REPOSITORY,
   ],
 })
 export class ProductsModule {}

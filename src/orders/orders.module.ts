@@ -4,13 +4,13 @@ import { Model } from 'mongoose';
 import { TransactionsModule } from '../transactions/transactions.module';
 import { TRANSACTIONS_SERVICE } from '../transactions/transactions.service.interface';
 import { ProductsModule } from '../products/products.module';
-import { IProductRepository } from '../products/product.repository.interface';
+import { PRODUCT_REPOSITORY } from '../products/product.repository.interface';
 import { Order, OrderSchema, OrderDocument } from './order.schema';
 import { CreateOrderCommandProcessor } from './create-order.processor';
 import { OrdersService } from './orders.service';
 import { ORDERS_SERVICE } from './orders.service.interface';
 import { OrdersController } from './orders.controller';
-import { IOrderRepository } from './order.repository.interface';
+import { ORDER_REPOSITORY } from './order.repository.interface';
 import { MongooseOrderRepository } from './order.repository';
 
 @Module({
@@ -22,7 +22,7 @@ import { MongooseOrderRepository } from './order.repository';
   controllers: [OrdersController],
   providers: [
     {
-      provide: IOrderRepository,
+      provide: ORDER_REPOSITORY,
       useFactory: (orderModel: Model<OrderDocument>) => {
         return new MongooseOrderRepository(orderModel);
       },
@@ -30,20 +30,20 @@ import { MongooseOrderRepository } from './order.repository';
     },
     {
       provide: CreateOrderCommandProcessor,
-      useFactory: (orderRepository: IOrderRepository) => {
+      useFactory: (orderRepository) => {
         return new CreateOrderCommandProcessor(orderRepository);
       },
-      inject: [IOrderRepository],
+      inject: [ORDER_REPOSITORY],
     },
     {
       provide: ORDERS_SERVICE,
       useFactory: (
         transactionsService,
-        productRepository: IProductRepository,
+        productRepository,
       ) => {
         return new OrdersService(transactionsService, productRepository);
       },
-      inject: [TRANSACTIONS_SERVICE, IProductRepository],
+      inject: [TRANSACTIONS_SERVICE, PRODUCT_REPOSITORY],
     },
   ],
   exports: [ORDERS_SERVICE, CreateOrderCommandProcessor, MongooseModule],

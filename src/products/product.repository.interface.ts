@@ -1,10 +1,10 @@
 import { Product } from './product.schema';
 
-export abstract class IProductRepository {
-  abstract create(productData: Partial<Product>): Promise<Product>;
-  abstract findAll(): Promise<Product[]>;
-  abstract findOne(query: Partial<Product>): Promise<Product | null>;
-  abstract findOneAndUpdate(
+export interface IProductRepository {
+  create(productData: Partial<Product>): Promise<Product>;
+  findAll(): Promise<Product[]>;
+  findOne(query: Partial<Product>): Promise<Product | null>;
+  findOneAndUpdate(
     query: Partial<Product>,
     update: {
       $inc?: { inStockAmount: number };
@@ -12,6 +12,8 @@ export abstract class IProductRepository {
       $pull?: { transactions: string };
     },
   ): Promise<void>;
-  abstract deleteMany(query: Partial<Product>): Promise<void>;
-  abstract insertMany(products: Partial<Product>[]): Promise<void>;
+  deleteMany(query: Partial<Product>): Promise<void>;
+  insertMany(products: Partial<Product>[]): Promise<void>;
 }
+
+export const PRODUCT_REPOSITORY = Symbol('IProductRepository');
