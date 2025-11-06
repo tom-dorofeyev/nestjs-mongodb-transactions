@@ -3,6 +3,7 @@ import { MongooseModule, getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Transaction, TransactionSchema, TransactionDocument } from './transaction.schema';
 import { TransactionsService } from './transactions.service';
+import { TRANSACTIONS_SERVICE } from './transactions.service.interface';
 import { CreateOrderCommandProcessor } from '../orders/create-order.processor';
 import { UpdateProductQuantityCommandProcessor } from '../products/update-product-quantity.processor';
 import { ICommandProcessor } from '../commands/command-processor.interface';
@@ -28,7 +29,7 @@ import { MongooseTransactionRepository } from './transaction.repository';
       inject: [getModelToken(Transaction.name)],
     },
     {
-      provide: TransactionsService,
+      provide: TRANSACTIONS_SERVICE,
       useFactory: (
         transactionRepository: ITransactionRepository,
         createOrderProcessor: CreateOrderCommandProcessor,
@@ -47,6 +48,6 @@ import { MongooseTransactionRepository } from './transaction.repository';
       ],
     },
   ],
-  exports: [TransactionsService, MongooseModule],
+  exports: [TRANSACTIONS_SERVICE, MongooseModule],
 })
 export class TransactionsModule {}

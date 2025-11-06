@@ -2,12 +2,13 @@ import { Module } from '@nestjs/common';
 import { MongooseModule, getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { TransactionsModule } from '../transactions/transactions.module';
-import { TransactionsService } from '../transactions/transactions.service';
+import { TRANSACTIONS_SERVICE } from '../transactions/transactions.service.interface';
 import { ProductsModule } from '../products/products.module';
 import { IProductRepository } from '../products/product.repository.interface';
 import { Order, OrderSchema, OrderDocument } from './order.schema';
 import { CreateOrderCommandProcessor } from './create-order.processor';
 import { OrdersService } from './orders.service';
+import { ORDERS_SERVICE } from './orders.service.interface';
 import { OrdersController } from './orders.controller';
 import { IOrderRepository } from './order.repository.interface';
 import { MongooseOrderRepository } from './order.repository';
@@ -35,16 +36,16 @@ import { MongooseOrderRepository } from './order.repository';
       inject: [IOrderRepository],
     },
     {
-      provide: OrdersService,
+      provide: ORDERS_SERVICE,
       useFactory: (
-        transactionsService: TransactionsService,
+        transactionsService,
         productRepository: IProductRepository,
       ) => {
         return new OrdersService(transactionsService, productRepository);
       },
-      inject: [TransactionsService, IProductRepository],
+      inject: [TRANSACTIONS_SERVICE, IProductRepository],
     },
   ],
-  exports: [OrdersService, CreateOrderCommandProcessor, MongooseModule],
+  exports: [ORDERS_SERVICE, CreateOrderCommandProcessor, MongooseModule],
 })
 export class OrdersModule {}

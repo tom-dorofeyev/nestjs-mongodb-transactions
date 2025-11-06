@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body } from '@nestjs/common';
+import { Controller, Get, Post, Body, Inject } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { ProductsService } from './products.service';
+import { IProductsService, PRODUCTS_SERVICE } from './products.service.interface';
 import { CreateProductDto } from './create-product.dto';
 import { Product } from './product.schema';
 import { HttpException, InternalServerErrorException } from '../common/exceptions';
@@ -8,7 +8,7 @@ import { HttpException, InternalServerErrorException } from '../common/exception
 @ApiTags('products')
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+  constructor(@Inject(PRODUCTS_SERVICE) private readonly productsService: IProductsService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new product' })

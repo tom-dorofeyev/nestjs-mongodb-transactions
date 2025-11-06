@@ -1,16 +1,18 @@
+import { Inject } from '@nestjs/common';
 import { NotFoundException, BadRequestException } from '../common/exceptions';
 import { ICommand } from '../commands/command.interface';
 import { CommandOperator } from '../commands/command-operator.enum';
 import { OrderedProduct } from '../products/ordered-product.dto';
 import { UpdateProductQuantityCommand } from '../products/update-product-quantity.command';
-import { TransactionsService } from '../transactions/transactions.service';
+import { ITransactionsService, TRANSACTIONS_SERVICE } from '../transactions/transactions.service.interface';
 import { CreateOrderCommand } from './create-order.command';
 import { CreateOrderDto } from './create-order.dto';
 import { IProductRepository } from '../products/product.repository.interface';
+import { IOrdersService } from './orders.service.interface';
 
-export class OrdersService {
+export class OrdersService implements IOrdersService {
   constructor(
-    private readonly transactionsService: TransactionsService,
+    @Inject(TRANSACTIONS_SERVICE) private readonly transactionsService: ITransactionsService,
     private readonly productRepository: IProductRepository,
   ) {}
 

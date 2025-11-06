@@ -3,13 +3,14 @@ import { ICommandProcessor } from '../commands/command-processor.interface';
 import { Transaction } from './transaction.schema';
 import { TransactionStatus } from './transaction-status.enum';
 import { ITransactionRepository } from './transaction.repository.interface';
+import { ITransactionsService } from './transactions.service.interface';
 
 enum TransactionProcessAction {
   Commit = 'Commit',
   RollBack = 'RollBack',
 }
 
-export class TransactionsService {
+export class TransactionsService implements ITransactionsService {
   constructor(
     private readonly transactionRepository: ITransactionRepository,
     private readonly commandProcessors: ICommandProcessor[],

@@ -4,6 +4,7 @@ import { Model } from 'mongoose';
 import { Product, ProductSchema, ProductDocument } from './product.schema';
 import { UpdateProductQuantityCommandProcessor } from './update-product-quantity.processor';
 import { ProductsService } from './products.service';
+import { PRODUCTS_SERVICE } from './products.service.interface';
 import { ProductsController } from './products.controller';
 import { IProductRepository } from './product.repository.interface';
 import { MongooseProductRepository } from './product.repository';
@@ -22,7 +23,7 @@ import { MongooseProductRepository } from './product.repository';
       inject: [getModelToken(Product.name)],
     },
     {
-      provide: ProductsService,
+      provide: PRODUCTS_SERVICE,
       useFactory: (productRepository: IProductRepository) => {
         return new ProductsService(productRepository);
       },
@@ -38,7 +39,7 @@ import { MongooseProductRepository } from './product.repository';
   ],
   exports: [
     MongooseModule,
-    ProductsService,
+    PRODUCTS_SERVICE,
     UpdateProductQuantityCommandProcessor,
     IProductRepository,
   ],

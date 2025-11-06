@@ -1,13 +1,13 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, Inject } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { OrdersService } from './orders.service';
+import { IOrdersService, ORDERS_SERVICE } from './orders.service.interface';
 import { CreateOrderDto } from './create-order.dto';
 import { HttpException, InternalServerErrorException } from '../common/exceptions';
 
 @ApiTags('orders')
 @Controller('orders')
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(@Inject(ORDERS_SERVICE) private readonly ordersService: IOrdersService) {}
 
   @Post()
   @ApiOperation({ summary: 'Place a new order' })
