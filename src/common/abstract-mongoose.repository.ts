@@ -1,6 +1,9 @@
 import { Model, Document, FilterQuery, UpdateQuery } from 'mongoose';
 
-export abstract class AbstractMongooseRepository<T, TDocument extends Document> {
+export abstract class AbstractMongooseRepository<
+  T,
+  TDocument extends Document,
+> {
   protected constructor(protected readonly model: Model<TDocument>) {}
 
   async create(data: Partial<T>): Promise<T> {
@@ -28,7 +31,7 @@ export abstract class AbstractMongooseRepository<T, TDocument extends Document> 
     id: string,
     update: UpdateQuery<TDocument>,
   ): Promise<void> {
-    await this.model.findByIdAndUpdate(id, update);
+    await this.model.findOneAndUpdate({ id }, update);
   }
 
   async deleteOne(query: FilterQuery<TDocument>): Promise<void> {
