@@ -4,15 +4,19 @@ import { ICommand } from '../commands/command.interface';
 import { CommandOperator } from '../commands/command-operator.enum';
 import { OrderedProduct } from '../products/ordered-product.dto';
 import { UpdateProductQuantityCommand } from '../products/update-product-quantity.command';
-import { ITransactionsService, TRANSACTIONS_SERVICE } from '../transactions/transactions.service.interface';
+import {
+  ITransactionsService,
+  TRANSACTIONS_SERVICE,
+} from '../transactions/transactions.service.interface';
 import { CreateOrderCommand } from './create-order.command';
-import { CreateOrderDto } from './create-order.dto';
+import { CreateOrderDto, OrderProductDto } from './create-order.dto';
 import { IProductRepository } from '../products/product.repository.interface';
 import { IOrdersService } from './orders.service.interface';
 
 export class OrdersService implements IOrdersService {
   constructor(
-    @Inject(TRANSACTIONS_SERVICE) private readonly transactionsService: ITransactionsService,
+    @Inject(TRANSACTIONS_SERVICE)
+    private readonly transactionsService: ITransactionsService,
     private readonly productRepository: IProductRepository,
   ) {}
 
@@ -24,7 +28,7 @@ export class OrdersService implements IOrdersService {
   }
 
   private async prepareOrderedProducts(
-    products: { productId: string; quantity: number }[],
+    products: OrderProductDto[],
   ): Promise<OrderedProduct[]> {
     const orderedProducts: OrderedProduct[] = [];
 
